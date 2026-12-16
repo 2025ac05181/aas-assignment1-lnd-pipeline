@@ -1,0 +1,53 @@
+Narration script for the demo video (one paragraph per slide). Record over it in your own voice if you prefer;
+run `python run_demo.py --pause` and read each paragraph while its section is on screen.
+
+[1] Title
+This is the demo of a data and feature pipeline for an A I enabled learning system, covering onboarding, promotion and short P o C assignments. Everything shown comes from one command, on synthetic data.
+
+[2] Architecture
+Source files land in an immutable bronze layer. Quality gates decide what reaches silver and what goes to quarantine. Silver feeds the warehouse, a vector store and the feature store. The plan engine writes versioned plans, and humans approve them.
+
+[3] 1 · Synthetic dataset: four cases
+Four cases: a new data engineer, a promotion nominee, a Java developer moved onto a generative A I P o C, and a deliberately broken record with exposed Aadhaar and PAN numbers.
+
+[4] 2 · Batch run of the orchestrated DAG
+The batch D A G runs. The H R M S feed fails once with a simulated timeout and succeeds on retry. A calendar export missing a required column is quarantined at ingestion, and a new column is logged as drift. Case four is quarantined, and plans are generated for the other three.
+
+[5] 3 · Quality gates: PASS vs WARN vs QUARANTINE
+Every record and file gets a verdict. Warnings continue with a fallback, such as remapping a retired job description. Case four fails six checks and is blocked. Contact details in the resume become keyed tokens.
+
+[6] 4 · Feature store: gaps, unsaid duties, skew & leakage guards
+The feature store computes skill gaps, unsaid week one duties and capacity, each traced to a source line. Offline and online values match exactly. The leaky model looks better but is invalid; the deployed model passes the fairness limit.
+
+[7] 5 · Generated plan — Case 1 new hire
+Case one's plan covers job description gaps like Kafka, and the unsaid duties like on-call triage. Each module has a practical task, a weighted rubric, a pass threshold, a named reviewer and a checkpoint date.
+
+[8] 5 · Generated plans — Cases 2 and 3
+The promotion plan skips existing strengths and focuses on delegation, stakeholders, planning and interviewing; the committee panel is human only. The P o C plan is on track for its demo.
+
+[9] 6–7 · Human approval, then live schedule changes
+Managers approve the plans. Then schedule changes arrive: a release crunch, leave, an earlier demo, and travel. A duplicate is ignored and a malformed event quarantined. Each recalculation takes well under a second.
+
+[10] 8 · Before vs after: versioned timeline diffs and costed options
+Each change creates a new version and a diff. Completed work is frozen and prerequisites stay intact. The P o C is now at risk, so the P o C manager gets three costed options: raise learning to 15 hours a week, replace two modules with S M E pairing, or move the demo to 2027-02-08.
+
+[11] 8 · Case 1 before vs after: release crunch
+For case one, the crunch slows the in-progress Kafka module and pushes the plan by about two weeks.
+
+[12] 8 · Case 2 before vs after: two weeks approved leave
+For case two, nothing is scheduled during leave, and the plan simply stretches.
+
+[13] 8 · Case 3 before vs after: demo pulled in + client travel
+For case three, travel and the earlier demo push the last two modules past the cut-off.
+
+[14] 9 · On-demand: a Week-1 check-in arrives after the batch
+Later that week a second new hire's check-in arrives. The on-demand run ingests only the five new files, skips the rest, and plans for her alone: 5 modules, with dbt placed after data modelling.
+
+[15] 10 · Versioning, lineage, rollback, RBAC
+Any plan version traces to its data, features, rules and model, and can be rolled back. Access control checks role and relationship: an L and D partner cannot read interview notes, and managers see hours, not calendars.
+
+[16] 11 · Monitoring, drift triggers and metrics
+Monitoring raises drift triggers for shifted distributions, new job descriptions, a higher promotion bar, a new technology and recurring slippage. Metrics show latency under two seconds, full lineage, and no personal data in silver.
+
+[17] Title
+The A I drafts plans and timelines, humans decide, and every step is versioned and auditable. Thank you.
