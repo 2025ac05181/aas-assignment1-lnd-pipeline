@@ -1,0 +1,33 @@
+# Quality-gate rule catalogue v2.1 — every rule has an id, a severity and a routing action.
+# Actions: PASS (clean) | WARN (continue, flagged for human review / fallback applied) | QUARANTINE (blocked)
+version: "2.1"
+rules:
+  ING-000: {desc: "File does not parse (ragged CSV, invalid JSON, empty document); checked at ingestion", action: QUARANTINE}
+  ING-001: {desc: "CSV header misses a required column from its schema contract; checked at ingestion", action: QUARANTINE}
+  ING-002: {desc: "CSV header has a column not in its schema contract (schema drift); file ingested and logged", action: WARN}
+  SCH-001: {desc: "Mandatory field missing",                         action: QUARANTINE}
+  SCH-002: {desc: "Field has wrong type / out-of-range value",        action: QUARANTINE}
+  SCH-003: {desc: "Enum value not allowed",                           action: QUARANTINE}
+  REF-001: {desc: "Referenced JD / version does not exist",           action: QUARANTINE}
+  REF-002: {desc: "Referenced JD or rubric version is deprecated -> remapped to active successor", action: WARN}
+  REF-003: {desc: "Referenced manager / reviewer not in directory",   action: QUARANTINE}
+  REF-004: {desc: "Module prerequisite missing or cyclic",            action: QUARANTINE}
+  REF-005: {desc: "Parent employee record is quarantined (orphan document blocked)", action: QUARANTINE}
+  LOG-001: {desc: "Contradictory fields (dates, tenure vs track, role vs grade)", action: QUARANTINE}
+  LOG-002: {desc: "Contradictory recommendation inside one document", action: QUARANTINE}
+  LOG-003: {desc: "Future-dated record (kept, excluded by point-in-time joins)", action: WARN}
+  CON-001: {desc: "Sharp conflict between feedback sources (|manager - 360| >= threshold)", action: WARN}
+  SCHED-001: {desc: "Schedule feed missing for part of planning horizon -> conservative fallback", action: WARN}
+  SCHED-002: {desc: "Leave record not approved -> ignored for capacity", action: WARN}
+  PII-001: {desc: "Contact PII / DOB detected -> masked with keyed token", action: WARN}
+  PII-002: {desc: "Government ID or sensitive personal attribute present (not needed for purpose)", action: QUARANTINE}
+  CAT-001: {desc: "Rubric criteria weights do not sum to 1",          action: QUARANTINE}
+  CAT-002: {desc: "JD skill weights do not sum to 1 (+-0.02)",        action: QUARANTINE}
+thresholds:
+  feedback_conflict_points: 1.5
+  planning_horizon_weeks: 14
+  min_tenure_months_for_promotion: 12
+allowed:
+  track: [onboarding, promotion, poc_shift]
+  shift_pattern: [day, rotational, night]
+  employment_type: [FTE, Contract, Intern]
