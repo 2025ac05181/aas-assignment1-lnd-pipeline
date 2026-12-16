@@ -1,0 +1,40 @@
+# RBAC + purpose-bound access policy v1.0 (enterprise HR governance, DPDP Act 2023 / DPDP Rules 2025).
+# Relationship qualifiers: self (data principal), manager_of, lnd_partner_of, reviewer_of (assigned modules only).
+version: "1.0"
+data_classes:
+  interview_notes:          {examples: [interview feedback text], sensitivity: confidential}
+  promotion_inputs:         {examples: [appraisals, 360 comments, readiness gap], sensitivity: confidential}
+  calendar_details:         {examples: [meeting titles, travel, leave type], sensitivity: confidential}
+  capacity_summary:         {examples: [weekly learning hours, high-load windows], sensitivity: internal}
+  skill_gap_features:       {examples: [gap vector, unsaid deltas], sensitivity: internal}
+  learning_plan:            {examples: [modules, dates, evaluation criteria], sensitivity: internal}
+  evaluation_submissions:   {examples: [rubric scores, reviewer notes], sensitivity: confidential}
+  identity:                 {examples: [name, contact], sensitivity: restricted}
+  raw_bronze:               {examples: [unmasked source files], sensitivity: restricted}
+  quarantine:               {examples: [blocked records incl. high-risk PII], sensitivity: restricted}
+grants:
+  employee:            {learning_plan: [self], capacity_summary: [self], calendar_details: [self], skill_gap_features: [self], evaluation_submissions: [self]}
+  manager:             {learning_plan: [manager_of], capacity_summary: [manager_of], skill_gap_features: [manager_of],
+                        interview_notes: [manager_of], promotion_inputs: [manager_of], evaluation_submissions: [manager_of]}
+  lnd_partner:         {learning_plan: [lnd_partner_of], skill_gap_features: [lnd_partner_of], capacity_summary: [lnd_partner_of]}
+  sme_assessor:        {learning_plan: [reviewer_of], evaluation_submissions: [reviewer_of]}
+  promotion_committee: {promotion_inputs: [any_promotion_nominee], learning_plan: [any_promotion_nominee], evaluation_submissions: [any_promotion_nominee]}
+  hr_bp:               {interview_notes: [any], promotion_inputs: [any], learning_plan: [any], identity: [any]}
+  dpo:                 {quarantine: [any], raw_bronze: [any], identity: [any]}
+  platform_service:    {raw_bronze: [any], capacity_summary: [any], skill_gap_features: [any], learning_plan: [any]}
+field_masks:
+  manager:      {calendar_details: "deny — managers see capacity_summary (hours) only, never meeting/leave reasons"}
+  sme_assessor: {learning_plan: "only items where reviewer == actor; no gap features, no appraisal data"}
+dpdp:
+  lawful_basis: "Section 7(i) DPDP Act — processing for purposes of employment; transparency notice given to employees"
+  purpose: "Personalised learning plans, evaluation scheduling and timeline management. NOT used for hiring, firing, pay or promotion decisions."
+  minimisation: ["contact fields dropped from Silver", "government IDs & sensitive attributes quarantined (not needed)", "identity in separate restricted table"]
+  retention:
+    bronze_raw: "180 days, then purged (re-ingestable from systems of record)"
+    silver_documents_masked: "duration of employment + 1 year"
+    plans_and_versions: "duration of employment + 3 years (audit)"
+    quarantine: "30 days, then deleted after steward resolution"
+    access_audit_log: "3 years"
+  rights: ["access (self view of plan + features)", "correction (feedback dispute -> L&D partner)", "erasure on exit (purpose served) via tombstone + purge job", "grievance redressal via HR helpdesk / DPO"]
+  breach: "Intimate affected employees without delay; preliminary intimation to the Data Protection Board without delay and a detailed report within 72 hours"
+  security: ["encryption at rest/in transit", "RBAC + relationship checks", "masked analytics layer", "append-only audit trail", "keyed tokenisation (KMS-held salt)"]
