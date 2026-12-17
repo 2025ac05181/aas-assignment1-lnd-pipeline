@@ -1,4 +1,4 @@
-# AAIS contribution evidence
+# Architecting AI Systems contribution evidence
 
 **Member** GADAVE SWAPNIL KISAN (2025ac05181)
 
