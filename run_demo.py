@@ -20,8 +20,10 @@ DEMO = ROOT / "outputs" / "demo"
 PAUSE = "--pause" in sys.argv
 
 
-def cli(*args):
+def cli(*args, expected_status=0):
     r = subprocess.run([sys.executable, "run_pipeline.py", *args], cwd=ROOT, capture_output=True, text=True)
+    if r.returncode != expected_status:
+        raise subprocess.CalledProcessError(r.returncode or 1, r.args, r.stdout, r.stderr)
     return r.stdout + r.stderr
 
 
@@ -49,7 +51,7 @@ def data():
     import pandas as pd
     e = pd.read_csv(ROOT / "data/landing/hrms/employees.csv")
     print(e[["employee_id", "track", "current_role", "current_jd_id", "current_jd_version", "join_date", "manager_id"]]
-          .fillna("<missing>").to_string(index=False))
+          .astype(object).fillna("<missing>").to_string(index=False))
     print("\nCase 4 (E1004) is deliberately broken: no JD version, join date after plan date, intern on promotion track,"
           "\nunknown manager, personal e-mail, Aadhaar/PAN + sensitive attributes in resume, rating 7/5, 'HIRE and NO HIRE'.")
 
@@ -109,7 +111,9 @@ def features():
     bt = json.loads((ROOT / "outputs/leakage_fairness_backtest.json").read_text())["variants"]
     a, b, c = bt["A_leaky_random_split"], bt["B_biased_label_and_proxies"], bt["C_guarded_deployed"]
     print(f"Leakage: variant A (uses post_training_score) AUC={a['auc']}  vs guarded C AUC={c['auc_vs_true_outcome']} (temporal split)")
-    print(f"Fairness DIR shift/leave: biased B={b['dir_shift']}/{b['dir_leave']} (FAIL)  deployed C={c['dir_shift']}/{c['dir_leave']} (PASS <=1.25)")
+    print(f"Excluded {c['excluded_unavailable_training_labels']} training rows with labels unavailable at the cutoff")
+    print(f"Fairness at planner threshold {c['risk_flag_threshold']:.2f}: biased B={b['dir_shift']}/{b['dir_leave']} "
+          f"deployed C={c['dir_shift']}/{c['dir_leave']} ({'PASS' if c['fairness_pass'] else 'FAIL'} <=1.25)")
 
 
 def _print_plan(p):
@@ -140,6 +144,7 @@ def plans():
 
 @section(6, "Human-in-the-loop approval (AI drafts, managers approve)")
 def approvals():
+    print(cli("approve", "--plan", "PLN-E1001", "--actor", "E1001", "--role", "Employee", expected_status=1).strip())
     print(cli("approve", "--plan", "PLN-E1001", "--actor", "M2001", "--role", "Manager").strip().splitlines()[-1])
     print(cli("approve", "--plan", "PLN-E1002", "--actor", "M2002", "--role", "Manager").strip().splitlines()[-1])
     print(cli("approve", "--plan", "PLN-E1003", "--actor", "M2004", "--role", "PoC manager").strip().splitlines()[-1])
@@ -163,7 +168,8 @@ def diffs():
         print(f"{f.stem}  event={d['event_id']} end {d['old_last_end']} -> {d['new_last_end']}  "
               f"max shift {d['max_shift_days']}d  material={d['material']}  prereqs_ok={d['prereq_integrity']}  deadline={d['deadline_status']}")
         for r in d["changed_items"][:6]:
-            print(f"    {r['module_id']:<10} {r['status']:<11} end {r['old_end']} -> {r['new_end']} ({r['end_shift_days']:+d}d)  "
+            end_shift = f"{r['end_shift_days']:+d}d" if r["end_shift_days"] is not None else "date unavailable"
+            print(f"    {r['module_id']:<10} {r['status']:<11} end {r['old_end']} -> {r['new_end']} ({end_shift})  "
                   f"checkpoint {r['old_checkpoint']} -> {r['new_checkpoint']}")
     p = json.loads(sorted((ROOT / "outputs/plans").glob("PLN-E1003_v*.json"))[-1].read_text())
     print("\nPLN-E1003 latest:", p["deadline"]["status"], "late:", p["deadline"]["late_modules"])
@@ -210,4 +216,9 @@ def monitor():
 
 if __name__ == "__main__":
     for step in (data, batch, gates, features, plans, approvals, events, diffs, on_demand, ops, monitor):
-        step()
+        try:
+            step()
+        except subprocess.CalledProcessError as error:
+            sys.stderr.write(error.stdout or "")
+            sys.stderr.write(error.stderr or "")
+            raise SystemExit(error.returncode) from error
