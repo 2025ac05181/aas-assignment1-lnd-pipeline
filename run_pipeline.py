@@ -104,7 +104,13 @@ def main(argv=None):
         return 0 if out["summary"]["status"] == "SUCCESS" else 1
     if args.cmd == "approve":
         from pipeline.s5_plan_engine.planner import approve
-        print(f"{args.plan} v{approve(args.plan, args.actor, args.role, args.comment)} APPROVED by {args.actor} ({args.role})"); return 0
+        try:
+            version = approve(args.plan, args.actor, args.role, args.comment)
+        except ValueError as error:
+            print(f"Approval refused: {error}", file=sys.stderr)
+            return 1
+        print(f"{args.plan} v{version} APPROVED by {args.actor} ({args.role})")
+        return 0
     if args.cmd == "listen":
         out = event_dag().run()
         print(json.dumps(out["summary"], indent=2))
