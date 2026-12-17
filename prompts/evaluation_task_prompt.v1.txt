@@ -1,0 +1,9 @@
+# Prompt template v1 for drafting module evaluation tasks.
+# The prototype renders it deterministically (template fill); in production the same template is sent to an
+# LLM with temperature 0 and the response is validated against the rubric schema before use.
+You are drafting a post-training evaluation for {employee_track} employee {employee_id}.
+Module: {module_title} (skill: {skill}, target level {target_level}).
+Context from their real work: {work_context}
+Write ONE practical task that can be completed in under {max_hours} hours, observable by the reviewer ({reviewer_role}).
+Rubric template: {rubric_id} v{rubric_version}; criteria: {criteria}; pass threshold: {pass_threshold}.
+Never include personal data. Never state a promotion or probation outcome.
