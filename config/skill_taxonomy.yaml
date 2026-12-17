@@ -1,0 +1,50 @@
+# Enterprise skill taxonomy v1.4 — canonical skill ids, aliases used by the text parsers, category.
+# Proficiency scale used everywhere: 0 none, 1 awareness, 2 working, 3 proficient, 4 advanced, 5 expert.
+version: "1.4"
+proficiency_cues:
+  "5": ["expert", "authority", "10+ years", "architected org-wide"]
+  "4": ["advanced", "strong", "deep", "led", "5+ years", "extensive", "excellent"]
+  "3": ["proficient", "hands-on", "production", "3 years", "solid", "good", "comfortable", "built"]
+  "2": ["working knowledge", "familiar", "basic", "exposure", "coursework", "some", "limited", "learning", "1 year"]
+  "1": ["aware", "awareness", "heard of", "no hands-on", "theoretical"]
+severity_cues:
+  "3": ["critical", "major", "significant", "blocker", "serious", "lacks"]
+  "2": ["moderate", "needs work", "needs improvement", "inconsistent", "below expectations"]
+  "1": ["minor", "slight", "small", "polish"]
+skills:
+  python: {category: programming, aliases: ["python", "pandas", "pyspark scripts"]}
+  sql: {category: data, aliases: ["sql", "window functions", "postgres", "t-sql", "query tuning"]}
+  data_modelling: {category: data, aliases: ["data modelling", "data modeling", "dimensional model", "star schema", "kimball"]}
+  airflow: {category: data, aliases: ["airflow", "dag scheduling"]}
+  spark: {category: data, aliases: ["spark", "pyspark", "databricks"]}
+  kafka: {category: data, aliases: ["kafka", "event streaming", "streaming", "confluent", "event stream"]}
+  dbt: {category: data, aliases: ["dbt"]}
+  data_quality: {category: data, aliases: ["data quality", "great expectations", "data validation", "dq checks", "data-quality"]}
+  git: {category: engineering, aliases: ["git", "github", "pull request", "version control"]}
+  cloud_aws: {category: cloud, aliases: ["aws", "s3", "glue", "redshift"]}
+  informatica_legacy: {category: legacy, aliases: ["informatica", "powercenter", "legacy etl"]}
+  ssis_legacy: {category: legacy, aliases: ["ssis", "sql server integration services"]}
+  incident_management: {category: operations, aliases: ["on-call", "on call", "incident", "triage", "pagerduty"]}
+  finance_domain: {category: domain, aliases: ["ledger", "general ledger", "reconciliation", "gl ", "finance reporting", "finance controller"]}
+  stakeholder_communication: {category: behavioural, aliases: ["communication", "handoff", "hand off", "plain language", "status update", "summary to", "explaining", "presentation"]}
+  technical_leadership: {category: leadership, aliases: ["technical leadership", "tech lead", "lead the team", "technical direction"]}
+  system_design: {category: engineering, aliases: ["system design", "architecture", "design review", "adr"]}
+  delegation: {category: leadership, aliases: ["delegation", "delegate", "delegating", "work breakdown", "does everything herself", "does everything himself"]}
+  mentoring: {category: leadership, aliases: ["mentoring", "mentor", "coaching", "coach"]}
+  stakeholder_management: {category: leadership, aliases: ["stakeholder management", "cross-team", "cross team", "negotiat", "product managers", "influenc"]}
+  hiring_interviewing: {category: leadership, aliases: ["hiring", "interviewing", "interview panel", "interviews"]}
+  delivery_planning: {category: leadership, aliases: ["estimation", "delivery planning", "sprint planning", "roadmap", "planning"]}
+  conflict_resolution: {category: leadership, aliases: ["conflict", "disagreement", "difficult conversations"]}
+  java: {category: programming, aliases: ["java", "jvm"]}
+  spring_boot: {category: programming, aliases: ["spring boot", "spring"]}
+  oracle_db: {category: data, aliases: ["oracle", "pl/sql"]}
+  azure_fundamentals: {category: cloud, aliases: ["azure fundamentals", "azure subscription", "az-900", "azure resource", "azure"]}
+  azure_openai: {category: genai, aliases: ["azure openai", "gpt-4o", "openai service"]}
+  llm_concepts: {category: genai, aliases: ["llm", "large language model", "genai", "generative ai"]}
+  prompt_engineering: {category: genai, aliases: ["prompt engineering", "prompting", "system prompt"]}
+  rag: {category: genai, aliases: ["rag", "retrieval augmented", "retrieval-augmented", "grounding"]}
+  azure_ai_search: {category: genai, aliases: ["azure ai search", "cognitive search", "vector index"]}
+  fastapi: {category: programming, aliases: ["fastapi", "rest api in python"]}
+  terraform: {category: cloud, aliases: ["terraform", "infrastructure as code", "iac"]}
+  llm_evaluation: {category: genai, aliases: ["llm evaluation", "hallucination rate", "groundedness", "eval harness", "guardrails"]}
+  responsible_ai: {category: genai, aliases: ["responsible ai", "pii in prompts", "content safety"]}
