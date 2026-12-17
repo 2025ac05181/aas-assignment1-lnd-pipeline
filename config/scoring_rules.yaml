@@ -1,0 +1,23 @@
+# Scoring / decision rules v1.2 — versioned like code; every generated plan records the hash of this file.
+version: "1.2"
+evidence_fusion:
+  source_reliability: {interview: 0.9, week1_observation: 0.9, feedback_360: 0.85, appraisal: 0.8,
+                       assignment_stack: 0.7, transcript_self_report: 0.75, resume: 0.6}
+  conflict_policy: conservative_min     # when CON-001 fired for a skill, plan on the lower value and flag for review
+unsaid_expectations:
+  similarity_threshold: 0.45            # below this, a Week-1 / kickoff item is a delta vs JD / brief
+  default_target_level: 2
+  target_overrides: {stakeholder_communication: 3, dbt: 3}
+priority_weights: {gap: 0.45, jd_weight: 0.20, urgency: 0.20, severity: 0.15}
+poc:
+  deadline_buffer_working_days: 3       # must-have modules must finish this many working days before the demo
+  must_have_sources: [poc_brief, kickoff_transcript]
+evaluation:
+  pass_threshold_uplift: {promotion: 5}  # stricter bar for promotion-critical hands-on modules (percentage points)
+  capstones:
+    onboarding: {name: "Probation readiness review (30/60/90)", reviewer_role: Manager, decision: "human only — AI never fails probation"}
+    promotion:  {name: "Promotion readiness panel", reviewer_role: Promotion Committee, decision: "human only — AI never approves promotion", not_before: "2027-04-12"}
+    poc_shift:  {name: "PoC client demo", reviewer_role: PoC manager + SME, decision: "PoC manager signs off demo readiness"}
+human_in_the_loop:
+  plan_initial_status: PENDING_APPROVAL
+  approver_role: {onboarding: Manager, promotion: Manager, poc_shift: PoC manager}
