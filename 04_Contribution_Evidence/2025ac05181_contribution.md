@@ -11,8 +11,3 @@ The linked pull request adds the assigned orchestration, versioning, drift and m
 **Commit** https://github.com/2025ac05181/aas-assignment1-lnd-pipeline/commit/4b1658d
 
 **Merge commit on main** https://github.com/2025ac05181/aas-assignment1-lnd-pipeline/commit/71e9420
-
-## Review and meeting evidence
-
-- Peer review comments: _add links or screenshots_
-- Meeting notes (date, attendees, decisions): _add file names or links_
