@@ -2,4 +2,4 @@
 
 Architecting AI Systems · Group 45
 
-[Watch the learning plan pipeline demo on Google Drive](https://drive.google.com/file/d/160LqJIdjcvBePrIvOgUndeIKx8O6pv3F/view?usp=sharing)
+[Open the demo video folder on Google Drive](https://drive.google.com/drive/folders/1XF0BtsuSiEo2pX1CpF_WXxS3DxIpFD2d)
