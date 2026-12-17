@@ -1,0 +1,55 @@
+# Unified feature registry (metadata catalogue). Feature-definition version = sha256(this file + transforms.py).
+# Every feature: entity, dtype, sources, formula, point-in-time column, skew + leakage safeguards, fairness note.
+registry_version: "1.1"
+entities:
+  employee: {key: employee_id, description: "Employee in a learning transition (onboarding | promotion | poc_shift)"}
+  module:   {key: module_id,   description: "Learning catalogue module"}
+policy:
+  point_in_time_column: event_ts          # every source row carries the time it became known
+  forbidden_source_columns: [post_training_score, post_training_score_ts, outcome, outcome_ts,
+                             completed_calendar_on_time, completed_within_capacity_window, post_skill_level,
+                             label_ts, promotion_decision]
+  protected_or_proxy_attributes: [shift_pattern, approved_leave_days, location, employment_type, display_name, grade]
+  scoring_features_must_not_use_protected: true
+features:
+  - {name: fused_skill_levels, entity: employee, dtype: "map<skill,float>", group: fitment,
+     sources: [skill_evidence, feedback_conflicts], pit: true,
+     formula: "per skill: latest evidence per source, reliability-weighted mean (interview .9, week1 .9, 360 .85, appraisal .8, stack .7, resume .6); conservative min when CON-001 conflict",
+     skew_guard: "transforms.fused_skill_levels shared", leakage_guard: "event_ts <= as_of", fairness: "no protected attributes"}
+  - {name: target_profile, entity: employee, dtype: "map<skill,{target,weight,source}>", group: fitment,
+     sources: [jd_requirements, competency_targets, assignments, expectations], pit: true,
+     formula: "onboarding: active JD; promotion: latest competency matrix as of date + target JD weights; poc: target stack @L3; + unsaid deltas (default L2, overrides)",
+     skew_guard: shared, leakage_guard: "effective_from <= as_of", fairness: "role-based only"}
+  - {name: skill_gap_vector, entity: employee, dtype: "map<skill,float>", group: fitment, sources: [derived],
+     formula: "max(target - fused_level, 0)", pit: true, skew_guard: shared, leakage_guard: derived, fairness: "n/a"}
+  - {name: total_weighted_gap, entity: employee, dtype: float, group: fitment, range: [0, 1], sources: [derived],
+     formula: "sum(w*gap)/sum(w*target)", pit: true, used_by: [planner, ramp_risk_model], skew_guard: shared, leakage_guard: derived, fairness: "n/a"}
+  - {name: jd_match_score, entity: employee, dtype: float, group: fitment, range: [0, 1], sources: [derived],
+     formula: "sum(w*min(level/target,1))/sum(w)  (resume/work-history match to JD)", pit: true,
+     used_by: [ramp_risk_model], skew_guard: shared, leakage_guard: derived, fairness: "n/a"}
+  - {name: interview_strength_score, entity: employee, dtype: float, group: fitment, sources: [feedback_items],
+     formula: "share of positive interview items * mean implied level/5", pit: true, skew_guard: shared, leakage_guard: "interview date <= as_of", fairness: "structured panel notes only"}
+  - {name: improvement_severity_index, entity: employee, dtype: float, group: fitment, range: [0, 1], sources: [feedback_items],
+     formula: "sum(max severity per gap skill)/(3*#gap skills)", pit: true, used_by: [planner], skew_guard: shared, leakage_guard: "event_ts <= as_of", fairness: "n/a"}
+  - {name: unsaid_responsibility_delta, entity: employee, dtype: int, group: fitment, sources: [expectations],
+     formula: "count of Week-1 / kickoff items with max cosine(item, JD or brief) < 0.45", pit: true, skew_guard: shared, leakage_guard: "note date <= as_of", fairness: "n/a"}
+  - {name: promotion_readiness_gap, entity: employee, dtype: float, group: fitment, range: [0, 1], sources: [competency_targets, derived],
+     formula: "total_weighted_gap against active competency matrix (promotion track only)", pit: true,
+     skew_guard: shared, leakage_guard: "appraisals/360 with event_ts <= as_of; FY2027 appraisal excluded", fairness: "excludes leave/shift; informs plan only, never the promotion decision"}
+  - {name: appraisal_mean, entity: employee, dtype: float, group: fitment, sources: [appraisals],
+     formula: "mean normalised rating of cycles ended <= as_of", pit: true, used_by: [ramp_risk_model as prior_rating_mean], skew_guard: shared, leakage_guard: "cycle_end <= as_of", fairness: "ratings normalised to 5-pt scale"}
+  - {name: stack_delta, entity: employee, dtype: struct, group: fitment, sources: [assignments],
+     formula: "1 - |current ∩ target| / |current ∪ target|; new_skills = target - current", pit: true, skew_guard: shared, leakage_guard: "recorded_at <= as_of", fairness: "n/a"}
+  - {name: ramp_up_urgency, entity: employee, dtype: float, group: fitment, sources: [derived, capacity],
+     formula: "(sum(gap)*6h) / learning hours available before deadline  (>1 = infeasible without trimming)", pit: true, skew_guard: shared, leakage_guard: derived, fairness: "capacity in hours, not shift"}
+  - {name: weekly_available_learning_hours, entity: employee, dtype: "map<week,float>", group: capacity,
+     sources: [calendar, leave, holidays, delivery_events], pit: true,
+     formula: "committed hrs/week * working days/5, minus holidays & approved leave, *(1-load) in high-load windows; missing weeks = 0.8*median (flagged)",
+     skew_guard: "same capacity_calendar() used by batch planner and event listener", leakage_guard: "leave recorded_at <= as_of", fairness: "shift pattern NOT an input; leave reduces capacity, never scores"}
+  - {name: high_load_windows, entity: employee, dtype: "list<window>", group: capacity, sources: [delivery_events, events], pit: true,
+     formula: "merged days with release / quarter-end / PoC milestone / travel load", skew_guard: shared, leakage_guard: "recorded_at <= as_of", fairness: "n/a"}
+  - {name: module_prereq_depth, entity: module, dtype: int, group: capacity, sources: [modules],
+     formula: "longest prerequisite chain length", pit: false, skew_guard: shared, leakage_guard: "static catalogue version", fairness: "n/a"}
+model_inputs:
+  ramp_risk_model: [total_weighted_gap, jd_match_score, weekly_learning_hours, load_ratio, prior_rating_mean]
+  label: completed_within_capacity_window     # capacity-adjusted, NOT calendar on-time (biased)
