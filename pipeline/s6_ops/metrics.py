@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 import re
+import re
 
 import pandas as pd
 
@@ -74,8 +75,11 @@ def compute_metrics() -> dict:
         if p.stem in ("identity", "org_directory"):
             continue
         df = pd.read_parquet(p)
-        for c in df.select_dtypes(include="object").columns:
+        for c in df.select_dtypes(include=["object", "string"]).columns:
             for v in df[c].dropna().astype(str).head(5000):
+                if c == "doc_id":
+                    # A numeric substring in the structural SHA-256 component is not a phone number.
+                    v = re.sub(r"/[0-9a-f]{64}/", "/", v)
                 leaks += sum(1 for f in pii.scan(v) if f["type"] in ("AADHAAR", "PAN", "EMAIL", "PHONE_IN"))
     nfr["pii_findings_in_silver"] = leaks
     dq = query("SELECT verdict, count(*) n FROM quality_results GROUP BY 1").set_index("verdict")["n"].to_dict()
