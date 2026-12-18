@@ -42,11 +42,11 @@ validation, Bronze and Silver storage, document parsing, analytical storage, doc
 
 ## 5. GitHub Contribution Evidence
 
-**Original commit:** `d11b3a1`
+**Original commit:** `bf0bc98`
 
 **Commit message:** Add data ingestion and multi-layer storage components
 
-**Commit link:** https://github.com/2025ac05181/aas-assignment1-lnd-pipeline/commit/d11b3a1
+**Commit link:** https://github.com/2025ac05181/aas-assignment1-lnd-pipeline/commit/bf0bc98
 
 The original commit contains all nine files associated with my allocated ingestion and storage responsibilities. The commit was created using a local Git email address before my GitHub email 
 configuration was corrected.
