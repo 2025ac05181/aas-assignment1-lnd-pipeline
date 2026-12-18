@@ -1,0 +1,27 @@
+# Ingestion schema contracts v1.0 for CSV feeds.
+# required: a file missing any of these is quarantined at ingestion (ING-001).
+# known: columns we expect; anything else is logged as schema drift (ING-002) and ingested.
+version: "1.0"
+contracts:
+  hrms_employees:
+    required: [employee_id, track, current_jd_id, current_jd_version, join_date, manager_id, plan_as_of]
+    known: [employee_id, display_name, track, current_role, current_jd_id, current_jd_version, target_jd_id, target_jd_version,
+            grade, join_date, tenure_months, manager_id, lnd_partner_id, location, shift_pattern, employment_type, plan_as_of, email, phone]
+  hrms_leave:
+    required: [leave_id, employee_id, start, end, status]
+    known: [leave_id, employee_id, start, end, type, status, recorded_at]
+  calendar:
+    required: [employee_id, week_start, learning_hours_committed, synced_at]
+    known: [employee_id, week_start, contracted_hours, meeting_hours, learning_hours_committed, source, synced_at]
+  delivery_events:
+    required: [event_id, employee_id, type, start, end, load_factor]
+    known: [event_id, scope, employee_id, type, start, end, load_factor, recorded_at]
+  appraisals:
+    required: [employee_id, cycle, cycle_end, rating, scale_max]
+    known: [employee_id, cycle, cycle_end, rating, scale_max, reviewer_id, strengths, development]
+  lms_modules:
+    required: [module_id, skill, level, hours, prerequisites, rubric_template_id, rubric_version]
+    known: [module_id, title, skill, level, hours, prerequisites, rubric_template_id, rubric_version, modality, tracks, catalogue_version]
+  assignments:
+    required: [assignment_id, employee_id, target_stack, demo_date]
+    known: [assignment_id, employee_id, type, poc_id, start, end, allocation_pct, demo_date, poc_manager_id, current_stack, target_stack, recorded_at]
